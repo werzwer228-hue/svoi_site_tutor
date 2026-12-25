@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>svoi_site_tutor — все примеры, токены и стили в одном месте</title>
+<meta name="description" content="Интерактивная витрина токенов, стилей и 15 примеров интерфейса на базе neon-demo. Apache 2.0.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0510">
+<style>
+:root{
+  --bg:#0d0510; --bg-2:#160a1c; --surface:rgba(255,255,255,.055); --tint:rgba(226,84,155,.16);
+  --primary:#e2549b; --primary-2:#ff8ec4; --violet:#be5cff; --cyan:#5ce1e6; --success:#4ade80; --danger:#ff5d7a;
+  --ink:#f7ecf5; --ink-soft:rgba(247,236,245,.74); --ink-mute:rgba(247,236,245,.52);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.16);
+  --grad-aurora:linear-gradient(135deg,#e2549b 0%,#be5cff 45%,#5ce1e6 100%);
+  --grad-neon:linear-gradient(180deg,rgba(226,84,155,.55),rgba(94,255,200,.18));
+  --grad-sheen:linear-gradient(150deg,rgba(255,255,255,.32),transparent 42%,rgba(255,255,255,.10));
+  --font-display:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --fs-display:clamp(2.4rem,6vw,4.4rem); --fs-h2:clamp(1.7rem,3.6vw,2.6rem); --fs-h3:1.25rem; --fs-body:1rem;
+  --lh-tight:1.08; --lh-body:1.65; --tracking-tight:-.02em;
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;--space-16:4rem;
+  --radius-sm:8px;--radius-md:14px;--radius-lg:22px;--radius-xl:32px;--radius-full:9999px;
+  --shadow-soft:0 24px 60px -28px rgba(0,0,0,.65);
+  --shadow-glow:0 0 24px rgba(226,84,155,.45); --shadow-glow-violet:0 0 32px rgba(190,92,255,.4);
+  --blur-glass:blur(22px) saturate(160%);
+  --ease-out:cubic-bezier(.2,.9,.2,1); --dur-fast:.18s; --dur-base:.35s; --dur-slow:.6s;
+  --z-bg:0; --z-content:1; --z-nav:100; --z-fx:120;
+  --maxw:1240px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-display);line-height:var(--lh-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--primary);color:#fff}
+a{color:inherit}
+code,kbd{font-family:var(--font-mono);font-size:.85em;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:.1em .4em;border-radius:6px}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--primary-2);outline-offset:3px;border-radius:6px}
+
+/* canvas фон */
+.scene canvas{position:fixed;inset:0;z-index:var(--z-bg);width:100%;height:100%;pointer-events:none}
+.scene{position:relative;isolation:isolate;min-height:100svh}
+.content{position:relative;z-index:var(--z-content)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
+
+/* навигация */
+nav{position:sticky;top:0;z-index:var(--z-nav);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);background:rgba(13,5,16,.55);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:.8rem clamp(1.25rem,4vw,2.5rem);display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:800;letter-spacing:var(--tracking-tight);font-size:1.05rem}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--grad-aurora);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-glow)}
+.brand .mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-links{display:flex;gap:.25rem;list-style:none;overflow-x:auto;scrollbar-width:none}
+.nav-links a{padding:.45rem .8rem;border-radius:var(--radius-full);font-size:.88rem;color:var(--ink-soft);text-decoration:none;transition:color var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out);white-space:nowrap}
+.nav-links a:hover{color:var(--ink);background:var(--surface)}
+.nav-badge{display:none;font-size:.75rem;font-family:var(--font-mono);padding:.35rem .7rem;border:1px solid var(--line);border-radius:var(--radius-full);color:var(--primary-2)}
+@media (min-width:900px){.nav-badge{display:inline-flex}}
+
+/* герой */
+.hero{padding:clamp(4rem,10vw,7.5rem) 0 var(--space-12);text-align:center}
+.hero .kicker{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:var(--radius-full);background:var(--tint);border:1px solid var(--line-2);font-family:var(--font-mono);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary-2)}
+.hero h1{font-size:var(--fs-display);font-weight:850;letter-spacing:var(--tracking-tight);line-height:var(--lh-tight);margin:var(--space-6) 0 var(--space-4)}
+.hero h1 .grad{background:var(--grad-aurora);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--ink-soft);font-size:1.18rem;max-width:58ch;margin:0 auto var(--space-6)}
+.hero-cta{display:flex;gap:var(--space-3);justify-content:center;flex-wrap:wrap;margin-bottom:var(--space-8)}
+.hero-meta{display:flex;gap:var(--space-6);justify-content:center;flex-wrap:wrap;font-family:var(--font-mono);font-size:.82rem;color:var(--ink-mute);border-top:1px solid var(--line);padding-top:var(--space-6)}
+.hero-meta b{color:var(--ink);font-weight:700}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.85rem 1.7rem;border-radius:var(--radius-full);border:1px solid transparent;font-weight:650;font-size:.98rem;color:#fff;background:var(--grad-aurora);box-shadow:var(--shadow-glow);text-decoration:none;cursor:pointer;transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 34px rgba(190,92,255,.55)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line-2);box-shadow:none;color:var(--ink)}
+.btn.ghost:hover{background:var(--surface);box-shadow:none;transform:none}
+.btn.small{padding:.55rem 1.15rem;font-size:.85rem}
+
+/* секции */
+section{padding:var(--space-12) 0}
+.section-head{margin-bottom:var(--space-8)}
+.section-head .eyebrow{font-family:var(--font-mono);letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:var(--primary-2)}
+.section-head h2{font-size:var(--fs-h2);font-weight:800;letter-spacing:var(--tracking-tight);line-height:var(--lh-tight);margin:.4rem 0 .6rem}
+.section-head p{color:var(--ink-soft);max-width:64ch}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line-2),transparent)}
+
+/* glass */
+.glass{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);-webkit-backdrop-filter:var(--blur-glass);backdrop-filter:var(--blur-glass)}
+
+/* токены */
+.token-grid{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.swatch{cursor:pointer;text-align:left;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:var(--surface);padding:0;transition:transform var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.swatch:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.swatch .chip{height:56px}
+.swatch .meta{padding:.55rem .65rem .65rem}
+.swatch .meta b{display:block;font-family:var(--font-mono);font-weight:600;font-size:.72rem;color:var(--ink)}
+.swatch .meta span{font-family:var(--font-mono);font-size:.68rem;color:var(--ink-mute)}
+.token-sub{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);margin:var(--space-6) 0 var(--space-3)}
+.type-ladder{display:flex;flex-direction:column;gap:var(--space-2)}
+.type-ladder .row{display:flex;align-items:baseline;gap:var(--space-4);border-bottom:1px dashed var(--line);padding-bottom:var(--space-2)}
+.type-ladder .row .tag{font-family:var(--font-mono);font-size:.68rem;color:var(--ink-mute);min-width:86px}
+.type-ladder .row .val{color:var(--ink);line-height:1.1}
+.spacing-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.spacing-row .cell{display:flex;flex-direction:column;gap:.4rem;align-items:center}
+.spacing-row .cell b{font-family:var(--font-mono);font-size:.7rem;color:var(--ink)}
+.spacing-row .cell span{font-family:var(--font-mono);font-size:.64rem;color:var(--ink-mute)}
+.spacing-box{width:64px;border-radius:6px;background:var(--grad-aurora);box-shadow:var(--shadow-glow)}
+.shadow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--space-3)}
+.shadow-card{border-radius:var(--radius-lg);padding:1.5rem;background:var(--surface);border:1px solid var(--line);text-align:center}
+.shadow-card .demo-box{height:70px;border-radius:inherit;background:linear-gradient(180deg,#2a1230,#1a0b22);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:.72rem;color:var(--ink-soft);margin-bottom:var(--space-3)}
+.shadow-card b{display:block;font-family:var(--font-mono);font-size:.78rem;color:var(--ink)}
+
+/* стили */
+.styles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4)}
+.style-card{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.style-card .preview{height:120px;position:relative;overflow:hidden}
+.style-card .body{padding:var(--space-5)}
+.style-card h3{font-size:var(--fs-h3);margin-bottom:.35rem}
+.style-card p{color:var(--ink-soft);font-size:.9rem;margin-bottom:.9rem}
+.style-card .keys{display:flex;gap:.35rem;flex-wrap:wrap}
+.style-card .keys span{font-family:var(--font-mono);font-size:.68rem;padding:.25rem .55rem;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink-soft)}
+.preview-aurora{background:linear-gradient(135deg,#e2549b,#be5cff 55%,#5ce1e6)}
+.preview-brutal{background:#ffd23f;position:relative}
+.preview-brutal::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#000 2px,transparent 2px),linear-gradient(90deg,#000 2px,transparent 2px);background-size:22px 22px;opacity:.14}
+.preview-focus{background:#f5f5f7;display:flex;align-items:center;justify-content:center}
+.preview-synth{background:linear-gradient(180deg,#160a1c,#3a1033 55%,#ff5d7a);position:relative;overflow:hidden}
+.preview-synth::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(92,225,230,.2) 2px 3px)}
+
+/* примеры */
+.examples-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--space-4)}
+.example{position:relative;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface);padding:var(--space-5);overflow:hidden;display:flex;flex-direction:column;gap:var(--space-3)}
+.example .idx{position:absolute;top:var(--space-4);right:var(--space-4);font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;color:var(--ink-mute)}
+.example h3{font-size:1.1rem;margin-bottom:0;padding-right:2.6rem}
+.example .desc{color:var(--ink-soft);font-size:.87rem}
+.example .stage{padding:var(--space-4);border-radius:var(--radius-md);background:#0a030c;border:1px solid var(--line);display:flex;flex-direction:column;gap:var(--space-3);align-items:center;justify-content:center;min-height:150px}
+.stage .mini-note{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute)}
+
+/* раскрывающиеся подробности */
+.example{cursor:default}
+.example-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .85rem;border-radius:var(--radius-sm);border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--primary-2);font-size:.85rem;font-weight:650;cursor:pointer;transition:background var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out);text-align:left}
+.example-toggle:hover{background:rgba(226,84,155,.12);border-color:var(--primary)}
+.example-toggle .chev{transition:transform var(--dur-base) var(--ease-out);font-size:.9rem}
+.example.open .example-toggle .chev,.style-card.open .example-toggle .chev{transform:rotate(180deg)}
+.example-detail{display:none;overflow:hidden;max-height:0;opacity:0;transition:opacity var(--dur-base) var(--ease-out),max-height var(--dur-base) var(--ease-out);padding:0 var(--space-1)}
+.example.open .example-detail,.style-card.open .example-detail{display:block;max-height:1400px;opacity:1}
+.example-detail p{color:var(--ink-soft);font-size:.9rem;line-height:1.65;margin:.4rem 0 .5rem}
+.example-detail .detail-tag{font-family:var(--font-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--primary-2);margin-bottom:.3rem;display:block}
+.example-detail ul{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.example-detail li{font-family:var(--font-mono);font-size:.66rem;padding:.25rem .55rem;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink-soft)}
+
+/* компоненты */
+.btn-group{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .7rem;border-radius:var(--radius-full);font-size:.72rem;font-weight:650;letter-spacing:.04em}
+.chip.on{background:rgba(74,222,128,.16);color:#86eeab;border:1px solid rgba(74,222,128,.4)}
+.chip.warn{background:rgba(255,209,71,.14);color:#ffd23f;border:1px solid rgba(255,209,71,.4)}
+.chip.err{background:rgba(255,93,122,.16);color:#ff8091;border:1px solid rgba(255,93,122,.4)}
+.chip.info{background:rgba(92,225,230,.14);color:#8be9ee;border:1px solid rgba(92,225,230,.4)}
+.chip.violet{background:rgba(190,92,255,.16);color:#d9a9ff;border:1px solid rgba(190,92,255,.4)}
+.progress-wrap{width:100%;max-width:240px}
+.progress-wrap .lbl{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.7rem;color:var(--ink-soft);margin-bottom:.35rem}
+.progress-track{height:10px;border-radius:var(--radius-full);background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;border-radius:var(--radius-full);width:0;transition:width 1.4s var(--ease-out);background:var(--grad-aurora);box-shadow:var(--shadow-glow)}
+.avatar-stack{display:flex;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--bg-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;color:#0d0510;margin-left:-12px;transition:transform var(--dur-fast) var(--ease-out)}
+.avatar:first-child{margin-left:0}
+.avatar:hover{transform:translateY(-4px) scale(1.08);z-index:2;position:relative}
+.tabs{display:flex;gap:.35rem;border-bottom:1px solid var(--line);padding:0 .1rem;width:100%}
+.tabs button{padding:.55rem 1rem;background:transparent;border:none;color:var(--ink-mute);font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.tabs button[aria-selected="true"]{color:var(--primary-2);border-bottom-color:var(--primary)}
+.tab-panels{width:100%}
+.pane{display:none;padding:var(--space-3) 0 0;color:var(--ink-soft);font-size:.88rem;text-align:center}
+.pane.active{display:block}
+.acc-item{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden}
+.acc-item button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);padding:.8rem 1rem;background:transparent;border:none;color:var(--ink);font-weight:600;font-size:.9rem;cursor:pointer;text-align:left}
+.acc-item .chev{transition:transform var(--dur-base) var(--ease-out);color:var(--primary-2)}
+.acc-item.open .chev{transform:rotate(180deg)}
+.acc-item .body{max-height:0;overflow:hidden;transition:max-height var(--dur-base) var(--ease-out)}
+.acc-item.open .body{max-height:80px}
+.acc-item .body p{padding:0 1rem .9rem;color:var(--ink-soft);font-size:.84rem}
+.form-demo{width:100%;display:flex;flex-direction:column;gap:.65rem}
+.form-demo input,.form-demo select{width:100%;padding:.65rem .8rem;border-radius:var(--radius-sm);border:1px solid var(--line-2);background:#0a030c;color:var(--ink);font-family:var(--font-display);font-size:.9rem}
+.form-demo input::placeholder{color:var(--ink-mute)}
+.price-card{width:100%;border-radius:var(--radius-md);border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(226,84,155,.16),rgba(255,255,255,.03));padding:var(--space-4);text-align:center}
+.price-card .plan{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-2)}
+.price-card .price{font-size:2rem;font-weight:800;margin:.4rem 0 .2rem;letter-spacing:var(--tracking-tight)}
+.price-card .price small{font-size:.85rem;color:var(--ink-mute);font-weight:400}
+.price-card .per{font-size:.78rem;color:var(--ink-soft);margin-bottom:.8rem}
+.mini-nav{width:100%;display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;border-radius:var(--radius-md);border:1px solid var(--line-2);background:var(--surface)}
+.mini-nav .brand{font-size:.82rem;font-weight:800}
+.mini-nav .links{display:flex;gap:.15rem}
+.mini-nav .links a{font-size:.74rem;color:var(--ink-soft);text-decoration:none;padding:.3rem .55rem;border-radius:6px}
+.mini-nav .links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.mini-nav .cta{font-size:.7rem;font-weight:700;color:#fff;background:var(--grad-aurora);padding:.4rem .7rem;border-radius:var(--radius-full);text-decoration:none}
+.toast-wrap{display:flex;flex-direction:column;gap:.4rem;width:100%}
+.toasts{min-height:38px;display:flex;align-items:center;justify-content:center}
+.toast{display:inline-flex;align-items:center;gap:.45rem;background:rgba(74,222,128,.18);color:#a9f5c4;border:1px solid rgba(74,222,128,.45);padding:.4rem .85rem;border-radius:var(--radius-full);font-size:.78rem;font-weight:650;animation:toast-in var(--dur-base) var(--ease-out)}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.timeline{width:100%;display:flex;flex-direction:column;gap:0}
+.t-step{display:flex;gap:.8rem;align-items:flex-start}
+.t-step .rail{display:flex;flex-direction:column;align-items:center;width:22px}
+.t-step .dot{width:14px;height:14px;border-radius:50%;background:var(--grad-aurora);box-shadow:var(--shadow-glow)}
+.t-step .line{flex:1;width:2px;min-height:26px;background:var(--line);margin:4px 0}
+.t-step:last-child .line{display:none}
+.t-step .text h4{font-size:.86rem;font-weight:650;margin-bottom:.15rem}
+.t-step .text p{font-size:.76rem;color:var(--ink-soft)}
+.mini-footer{width:100%;text-align:center;padding:.9rem 1rem;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface)}
+.mini-footer .links{display:flex;gap:1rem;justify-content:center;margin-bottom:.5rem}
+.mini-footer .links a{font-size:.76rem;color:var(--ink-soft);text-decoration:none}
+.mini-footer .links a:hover{color:#fff}
+.mini-footer p{font-size:.7rem;color:var(--ink-mute)}
+
+/* модальное окно */
+.modal-backdrop{position:fixed;inset:0;z-index:var(--z-fx);background:rgba(10,3,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:var(--space-4)}
+.modal-backdrop.open{display:flex}
+.modal{width:min(460px,100%);background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--radius-lg);padding:var(--space-6);box-shadow:var(--shadow-soft)}
+.modal h3{font-size:1.3rem;margin-bottom:.5rem}
+.modal p{color:var(--ink-soft);font-size:.92rem;margin-bottom:var(--space-4)}
+.modal .row{display:flex;gap:.6rem;justify-content:flex-end}
+
+/* конфиг секций */
+.copy-btn{cursor:pointer;background:transparent;border:1px solid var(--line-2);color:var(--ink-soft);padding:.3rem .65rem;border-radius:6px;font-family:var(--font-mono);font-size:.72rem;transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.copy-btn:hover{color:#fff;border-color:var(--primary)}
+pre.prompt-block{background:#0a030c;border:1px solid var(--line);border-radius:var(--radius-md);padding:1.1rem 1.2rem;font-family:var(--font-mono);font-size:.78rem;line-height:1.7;color:#e9d9e6;white-space:pre-wrap;word-break:break-word;position:relative}
+.usage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--space-3);margin-bottom:var(--space-6)}
+.usage-grid .step-card{padding:var(--space-4);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface)}
+.usage-grid .step-card b{display:flex;align-items:center;gap:.5rem;font-size:.95rem;margin-bottom:.4rem}
+.usage-grid .step-card b .n{font-family:var(--font-mono);color:var(--primary-2);font-size:.82rem}
+.usage-grid .step-card p{font-size:.84rem;color:var(--ink-soft)}
+
+/* лицензия */
+.license{margin:var(--space-12) 0 0;border:1px solid rgba(226,84,155,.35);border-radius:var(--radius-xl);background:linear-gradient(160deg,rgba(226,84,155,.12),rgba(190,92,255,.07) 55%,rgba(92,225,230,.08));padding:clamp(var(--space-6),4vw,var(--space-10));text-align:center;position:relative;overflow:hidden}
+.license .lic-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1rem;border-radius:var(--radius-full);background:rgba(226,84,155,.2);border:1px solid rgba(226,84,155,.5);font-family:var(--font-mono);font-size:.78rem;letter-spacing:.16em;color:var(--primary-2);text-transform:uppercase;margin-bottom:var(--space-4)}
+.license h2{font-size:clamp(1.4rem,3vw,2.1rem);font-weight:800;letter-spacing:var(--tracking-tight);line-height:var(--lh-tight);margin-bottom:var(--space-3)}
+.license p{color:var(--ink-soft);max-width:62ch;margin:0 auto var(--space-4);font-size:.98rem}
+.license ul{list-style:none;display:flex;justify-content:center;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-4)}
+.license li{display:flex;align-items:center;gap:.45rem;font-size:.88rem;color:var(--ink)}
+.license li svg{width:16px;height:16px;stroke:var(--success);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.license .lic-fine{font-size:.78rem;color:var(--ink-mute);max-width:56ch;margin:0 auto}
+
+footer{border-top:1px solid var(--line);padding:var(--space-8) 0 var(--space-10);text-align:center;color:var(--ink-mute);font-size:.82rem}
+footer .lic{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;color:var(--primary-2);text-transform:uppercase}
+
+@media (max-width:640px){
+  .nav-links{display:none}
+  .example .stage{min-height:130px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body class="scene">
+<canvas id="field" aria-hidden="true"></canvas>
+
+<nav aria-label="Навигация">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18"/></svg></span>
+      svoi_site_tutor
+    </a>
+    <ul class="nav-links">
+      <li><a href="#tokens">Токены</a></li>
+      <li><a href="#styles">Стили</a></li>
+      <li><a href="#examples">Примеры</a></li>
+      <li><a href="#howto">Как использовать</a></li>
+      <li><a href="#license">Лицензия</a></li>
+    </ul>
+    <span class="nav-badge">Apache 2.0</span>
+  </div>
+</nav>
+
+<header id="top" class="hero wrap">
+  <span class="kicker">svoi_site_tutor · Apache 2.0</span>
+  <h1>Все примеры,<br><span class="grad">токены и стили</span><br>в одном месте</h1>
+  <p>Интерактивная витрина для генерации сайта через ИИ на базе neon-demo. Живые компоненты, один набор токенов, 15 примеров и промпт — всё сразу.</p>
+  <div class="hero-cta">
+    <a class="btn" href="#examples">Смотреть примеры</a>
+    <a class="btn ghost" href="#howto">Как использовать</a>
+  </div>
+  <div class="hero-meta">
+    <span><b>15</b> примеров</span>
+    <span><b>4</b> предложенных стиля</span>
+    <span><b>7</b> токеновых групп</span>
+    <span><b>1</b> промпт</span>
+  </div>
+</header>
+
+<main class="content">
+
+  <!-- ТОКЕНЫ -->
+  <section id="tokens" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">// tokens</span>
+      <h2>Токены дизайна</h2>
+      <p>Кликните по свотчу, чтобы скопировать HEX. Один источник правды — не трогайте значения вне токенов.</p>
+    </div>
+
+    <div class="token-sub">Цвета</div>
+    <div class="token-grid" id="swatches"></div>
+
+    <div class="token-sub">Типографика</div>
+    <div class="glass" style="padding:var(--space-5)">
+      <div class="type-ladder">
+        <div class="row"><span class="tag">display</span><span class="val" style="font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800">Заголовок сайта</span></div>
+        <div class="row"><span class="tag">h2</span><span class="val" style="font-size:1.5rem;font-weight:800">Подзаголовок</span></div>
+        <div class="row"><span class="tag">h3</span><span class="val" style="font-size:1.15rem;font-weight:700">Подзаголовок 3</span></div>
+        <div class="row"><span class="tag">body</span><span class="val" style="font-size:1rem;color:var(--ink-soft)">Основной текст параграфа, читается неспешно.</span></div>
+        <div class="row"><span class="tag">small</span><span class="val" style="font-size:.875rem;color:var(--ink-soft)">Мелкий текст / подписи</span></div>
+        <div class="row"><span class="tag">mono</span><span class="val" style="font-family:var(--font-mono);font-size:.9rem;color:var(--primary-2)">const site = new Site();</span></div>
+      </div>
+    </div>
+
+    <div class="token-sub">Отступы</div>
+    <div class="spacing-row">
+      <div class="cell"><div class="spacing-box" style="height:8px;width:8px"></div><b>space-1</b><span>.25rem</span></div>
+      <div class="cell"><div class="spacing-box" style="height:16px;width:16px"></div><b>space-2</b><span>.5rem</span></div>
+      <div class="cell"><div class="spacing-box" style="height:24px;width:24px"></div><b>space-3</b><span>.75rem</span></div>
+      <div class="cell"><div class="spacing-box" style="height:32px;width:32px"></div><b>space-4</b><span>1rem</span></div>
+      <div class="cell"><div class="spacing-box" style="height:48px;width:48px"></div><b>space-6</b><span>1.5rem</span></div>
+      <div class="cell"><div class="spacing-box" style="height:64px;width:64px"></div><b>space-8</b><span>2rem</span></div>
+    </div>
+
+    <div class="token-sub">Тени</div>
+    <div class="shadow-grid">
+      <div class="shadow-card"><div class="demo-box" style="box-shadow:var(--shadow-soft)">soft</div><b>shadow-soft</b></div>
+      <div class="shadow-card"><div class="demo-box" style="box-shadow:var(--shadow-glow)">glow</div><b>shadow-glow</b></div>
+      <div class="shadow-card"><div class="demo-box" style="box-shadow:var(--shadow-glow-violet)">violet</div><b>shadow-glow-violet</b></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- СТИЛИ -->
+  <section id="styles" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">// styles</span>
+      <h2>Предложения стиля</h2>
+      <p>Четыре направления — один используется целиком, остальные — для сравнения. Выберите один и закрепляйте его в проекте.</p>
+    </div>
+    <div class="styles-grid">
+      <div class="style-card">
+        <div class="preview preview-aurora"></div>
+        <div class="body">
+          <h3>Aurora Glass</h3>
+          <p>Неоновая северная мгла: темный фон, градиент, glass-карточки. Для лендингов и портфолио.</p>
+          <div class="keys"><span>--bg</span><span>--grad-aurora</span><span>--blur-glass</span></div>
+        </div>
+      </div>
+      <div class="style-card">
+        <div class="preview preview-brutal"></div>
+        <div class="body">
+          <h3>Neo-brutal</h3>
+          <p>Яркий контраст, жёсткие тени, без прозрачности. Для игровых и креативных страниц.</p>
+          <div class="keys"><span>#f2e6ff</span><span>#000 4px</span><span>#e2549b</span></div>
+        </div>
+      </div>
+      <div class="style-card">
+        <div class="preview preview-focus"></div>
+        <div class="body">
+          <h3>Focus-Field</h3>
+          <p>Минимальная экспертность: спокойные тона, узкая колонка, малое движение. Для документации.</p>
+          <div class="keys"><span>#10101a</span><span>#f5f5f7</span><span>--space-*</span></div>
+        </div>
+      </div>
+      <div class="style-card">
+        <div class="preview preview-synth"></div>
+        <div class="body">
+          <h3>Synthwave</h3>
+          <p>Ретро-неон: яркие градиенты, сканирование, моно-шрифт. Для ретро-тем и игр.</p>
+          <div class="keys"><span>#ff5d7a</span><span>#5ce1e6</span><span>scanline</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ПРИМЕРЫ -->
+  <section id="examples" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">// examples</span>
+      <h2>15 примеров, всё живое</h2>
+      <p>Каждый пример интерактивный. Наведите курсор, нажмите и проверьте — копируйте и используйте в своем проекте.</p>
+    </div>
+
+    <div class="examples-grid">
+
+      <article class="example">
+        <span class="idx">01 / HERO</span>
+        <h3>Hero-блок</h3>
+        <p class="desc">Заголовок + текст + два CTA.</p>
+        <div class="stage">
+          <span class="kicker" style="padding:.3rem .7rem;border-radius:var(--radius-full);background:var(--tint);border:1px solid var(--line);font-family:var(--font-mono);font-size:.7rem;color:var(--primary-2)">kicker</span>
+          <strong style="font-size:1.35rem;font-weight:800;line-height:1.2;text-align:center">Тёмный неон.<br>Живой фон.</strong>
+          <div style="display:flex;gap:.5rem">
+            <a class="btn small" href="#">Старт</a>
+            <a class="btn ghost small" href="#">Подробнее</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">02 / CARDS</span>
+        <h3>Glass-карточки</h3>
+        <p class="desc">Полупрозрачная поверхность + blur.</p>
+        <div class="stage">
+          <div class="glass" style="padding:1rem;width:100%">
+            <strong style="font-size:1.02rem">Glass Card</strong>
+            <p style="color:var(--ink-soft);font-size:.84rem;margin-top:.4rem">Полупрозрачный фон и backdrop-filter.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">03 / BUTTONS</span>
+        <h3>Кнопки</h3>
+        <p class="desc">Primary, ghost, small, disabled.</p>
+        <div class="stage">
+          <div class="btn-group">
+            <button class="btn small">Primary</button>
+            <button class="btn ghost small">Ghost</button>
+            <button class="btn ghost small" disabled style="opacity:.4;cursor:not-allowed">Disabled</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">04 / BADGES</span>
+        <h3>Бейджи и чипы</h3>
+        <p class="desc">Статусы, теги, метки.</p>
+        <div class="stage">
+          <div class="btn-group">
+            <span class="chip on">Активен</span>
+            <span class="chip warn">В ожидании</span>
+            <span class="chip err">Ошибка</span>
+            <span class="chip info">Инфо</span>
+            <span class="chip violet">Важно</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">05 / PROGRESS</span>
+        <h3>Прогресс-бары</h3>
+        <p class="desc">Анимация при появлении.</p>
+        <div class="stage">
+          <div class="progress-wrap">
+            <div class="lbl"><span>Проект</span><span>68%</span></div>
+            <div class="progress-track"><div class="progress-fill" data-val="68"></div></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">06 / ACCORDION</span>
+        <h3>Аккордеон</h3>
+        <p class="desc">Сворачиваемые FAQ.</p>
+        <div class="stage" style="width:100%;align-items:stretch">
+          <div class="acc-item">
+            <button type="button" aria-expanded="false">Что такое token?<span class="chev">▾</span></button>
+            <div class="body"><p>Токен — это именованное значение: цвет, отступ, радиус. Одно значение, много мест использования.</p></div>
+          </div>
+          <div class="acc-item">
+            <button type="button" aria-expanded="false">Можно ли смешивать стили?<span class="chev">▾</span></button>
+            <div class="body"><p>Нет. Выберите один основной стиль — тогда визуальная целостность не развалится.</p></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">07 / TABS</span>
+        <h3>Вкладки</h3>
+        <p class="desc">Переключение без перезагрузки.</p>
+        <div class="stage" style="width:100%;align-items:stretch">
+          <div class="tabs" role="tablist" aria-label="Вкладки">
+            <button role="tab" aria-selected="true" data-tab="a">Aurora</button>
+            <button role="tab" aria-selected="false" data-tab="b">Brutal</button>
+            <button role="tab" aria-selected="false" data-tab="c">Focus</button>
+          </div>
+          <div class="pane active" data-pane="a">Неоновая мгла — glass и градиент</div>
+          <div class="pane" data-pane="b">Яркий контраст — жёсткие тени</div>
+          <div class="pane" data-pane="c">Минимализм — спокойная экспертиза</div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">08 / FORM</span>
+        <h3>Форма</h3>
+        <p class="desc">Ввод, выбор, отправка → toast.</p>
+        <div class="stage" style="width:100%;align-items:stretch">
+          <form class="form-demo" data-toast="Форма отправлена">
+            <input type="text" placeholder="Ваше имя" required>
+            <select>
+              <option>Aurora Glass</option>
+              <option>Neo-brutal</option>
+              <option>Focus-Field</option>
+              <option>Synthwave</option>
+            </select>
+            <button class="btn small" type="submit">Отправить</button>
+          </form>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">09 / PRICING</span>
+        <h3>Карточка тарифа</h3>
+        <p class="desc">Цена + CTA.</p>
+        <div class="stage">
+          <div class="price-card">
+            <span class="plan">Pro</span>
+            <div class="price">$29<small>/мес</small></div>
+            <div class="per">Безлимитных токенов</div>
+            <a class="btn small" href="#">Выбрать</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">10 / NAV</span>
+        <h3>Навигация</h3>
+        <p class="desc">Лого + ссылки + CTA.</p>
+        <div class="stage">
+          <div class="mini-nav">
+            <span class="brand">dev_site</span>
+            <div class="links"><a href="#">Ссылка</a><a href="#">Ссылка</a></div>
+            <a class="cta" href="#">CTA</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">11 / TOAST</span>
+        <h3>Тост-уведомление</h3>
+        <p class="desc">Появление/исчезновение.</p>
+        <div class="stage">
+          <div class="toasts" id="toast-demo"></div>
+          <button class="btn ghost small" id="toast-trigger">Показать toast</button>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">12 / MODAL</span>
+        <h3>Модальное окно</h3>
+        <p class="desc">Кнопка открывает диалог.</p>
+        <div class="stage">
+          <button class="btn ghost small" id="modal-open">Открыть окно</button>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">13 / AVATARS</span>
+        <h3>Аватар-стек</h3>
+        <p class="desc">Команда с hover.</p>
+        <div class="stage">
+          <div class="avatar-stack">
+            <div class="avatar" style="background:#e2549b" title="Аня">А</div>
+            <div class="avatar" style="background:#be5cff" title="Витя">В</div>
+            <div class="avatar" style="background:#5ce1e6" title="Кора">К</div>
+            <div class="avatar" style="background:#ffd23f" title="Тим">Т</div>
+          </div>
+          <span class="mini-note">+4 участника</span>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">14 / TIMELINE</span>
+        <h3>Таймлайн</h3>
+        <p class="desc">3 шага в виде вертикальной оси.</p>
+        <div class="stage">
+          <div class="timeline">
+            <div class="t-step"><div class="rail"><span class="dot"></span><span class="line"></span></div><div class="text"><h4>Шаг 1</h4><p>Создайте проект</p></div></div>
+            <div class="t-step"><div class="rail"><span class="dot"></span><span class="line"></span></div><div class="text"><h4>Шаг 2</h4><p>Соберите на токенах</p></div></div>
+            <div class="t-step"><div class="rail"><span class="dot"></span></div><div class="text"><h4>Шаг 3</h4><p>Запустите и публикуйте</p></div></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="example">
+        <span class="idx">15 / FOOTER</span>
+        <h3>Подвал</h3>
+        <p class="desc">Ссылки + лицензия.</p>
+        <div class="stage">
+          <div class="mini-footer">
+            <div class="links"><a href="#">GitHub</a><a href="#">Docs</a><a href="#">License</a></div>
+            <p>© 2026 svoi_site_tutor · Apache 2.0</p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ИСПОЛЬЗОВАНИЕ -->
+  <section id="howto" class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">// how to use</span>
+      <h2>Как использовать</h2>
+      <p>Простой сценарий из четырёх шагов. Промпт — копируйте его и скормите ИИ вместе с neon-demo.</p>
+    </div>
+    <div class="usage-grid">
+      <div class="step-card"><b><span class="n">1.</span> Возьми репозиторий</b><p>Скопируй /tokens и /styles в свой проект.</p></div>
+      <div class="step-card"><b><span class="n">2.</span> Скорми ИИ</b><p>Вставь промпт ниже + описание вашего сайта.</p></div>
+      <div class="step-card"><b><span class="n">3.</span> Проверь результат</b><p>Откройте index.html — кликабельные примеры открываются прямо здесь.</p></div>
+      <div class="step-card"><b><span class="n">4.</span> Публикуй</b><p>Сохраните проект и укажите лицензию в README.</p></div>
+    </div>
+    <div class="glass" style="padding:var(--space-5);position:relative">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3)">
+        <span class="eyebrow" style="font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;color:var(--primary-2)">AI-PROMPT</span>
+        <button class="copy-btn" id="copy-prompt">Скопировать</button>
+      </div>
+      <pre class="prompt-block" id="prompt-text">Ты — senior frontend-разработчик. Для проекта <TARGET> сделай одностраничный лендинг: чистый HTML/CSS/JS, один файл, без зависимостей и фреймворков.
+Опирайся на токены (/tokens/DESIGN-TOKENS.md) — палитра #e2549b / #be5cff / #5ce1e6, glass-карточки, шрифт Segoe UI.
+Стиль: Aurora Glass (один основной). Адаптив (mobile до 760px), тёмная тема, анимация фона номинально-плавная, поддержка prefers-reduced-motion.
+Структура: Hero (заголовок + 1 CTA) → 3 glass-карточки → 3 шага → призыв к действию → подвал.
+Результат: index.html + README.md с описанием изменений.</pre>
+    </div>
+  </section>
+
+  <!-- ЛИЦЕНЗИЯ -->
+  <section id="license" class="wrap">
+    <div class="license">
+      <span class="lic-badge">Apache 2.0 License</span>
+      <h2>Всё на этом сайте — под Apache 2.0</h2>
+      <p>Токены дизайна, стили, примеры, промпт, код этой страницы и весь текст — защищены лицензией Apache 2.0. Любое использование допускается только с сохранением авторства и условий лицензии.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Без передачи в секреты третьих лиц без указания авторства</li>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>При использовании — сохраняйте файл LICENSE и заметку об авторстве</li>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Фото, иконки и изображения не экспортируются без лицензирования</li>
+      </ul>
+      <p class="lic-fine">Официальный текст лицензии: https://www.apache.org/licenses/LICENSE-2.0 — см. файл LICENSE в репозитории svoi_site_tutor.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="lic">Apache 2.0 License · © 2026 svoi_site_tutor</p>
+    <p style="margin-top:.4rem">Все токены, стили и примеры опубликованы под Apache 2.0. Любое использование — только с указанием авторства и сохранением условий лицензии.</p>
+  </div>
+</footer>
+
+<!-- модальное окно -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-label="О проекте">
+  <div class="modal">
+    <h3>svoi_site_tutor</h3>
+    <p>Токены + стили + промпт + 15 примеров. Скормите neon-demo ИИ — получите сайт, собранный на вашей фирменной стилистике.</p>
+    <div class="row">
+      <button class="btn ghost small" data-close>Закрыть</button>
+      <button class="btn small" id="modal-cta">Начать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* --- фон: частицы --- */
+const cv = document.getElementById('field');
+const ctx = cv.getContext('2d');
+let W, H, particles = [];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize(){
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  const count = Math.min(80, Math.floor(W * H / 24000));
+  particles = Array.from({length: count}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3,
+    r: Math.random() * 1.8 + .8,
+    hue: ['#e2549b', '#be5cff', '#5ce1e6'][Math.floor(Math.random() * 3)]
+  }));
+}
+resize();
+addEventListener('resize', resize, {passive:true});
+
+function frame(){
+  ctx.clearRect(0, 0, W, H);
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, 'rgba(226,84,155,.07)');
+  grad.addColorStop(.5, 'rgba(190,92,255,.05)');
+  grad.addColorStop(1, 'rgba(92,225,230,.05)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  for (const p of particles){
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < -12) p.x = W + 12; if (p.x > W + 12) p.x = -12;
+    if (p.y < -12) p.y = H + 12; if (p.y > H + 12) p.y = -12;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.hue; ctx.shadowColor = p.hue; ctx.shadowBlur = 8; ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  for (let i = 0; i < particles.length; i++){
+    for (let j = i + 1; j < particles.length; j++){
+      const a = particles[i], b = particles[j];
+      const dx = a.x - b.x, dy = a.y - b.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 110){
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(255,255,255,${(1 - d / 110) * .09})`;
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+  }
+  if (!reduceMotion) requestAnimationFrame(frame);
+}
+frame();
+
+/* --- скрин-просмотры: copy, toast, progress, tabs, accordion, modal, form --- */
+const colors = [
+  ['--bg','#0d0510'],['--bg-2','#160a1c'],['--primary','#e2549b'],['--primary-2','#ff8ec4'],
+  ['--violet','#be5cff'],['--cyan','#5ce1e6'],['--success','#4ade80'],['--danger','#ff5d7a'],
+  ['--ink','#f7ecf5'],['--ink-soft','rgba(247,236,245,.74)'],['--line','rgba(255,255,255,.10)']
+];
+const swatches = document.getElementById('swatches');
+colors.forEach(([name, hex]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'swatch';
+  b.innerHTML = `<span class="chip" style="background:${hex}"></span><span class="meta"><b>${name}</b><span>${hex}</span></span>`;
+  b.addEventListener('click', () => copyText(hex, `Скопировано ${name} · ${hex}`));
+  swatches.appendChild(b);
+});
+
+async function copyText(text, msg){
+  try { await navigator.clipboard.writeText(text); showToast(msg || 'Скопировано'); }
+  catch { showToast('Скопировано (через адресную строку)'); }
+}
+
+function showToast(text){
+  const box = document.getElementById('toast-demo');
+  const t = document.createElement('span');
+  t.className = 'toast'; t.textContent = text;
+  box.innerHTML = ''; box.appendChild(t);
+  clearTimeout(box._timer);
+  box._timer = setTimeout(() => { box.innerHTML = ''; }, 2600);
+}
+document.getElementById('copy-prompt').addEventListener('click', () => {
+  copyText(document.getElementById('prompt-text').textContent, 'Промпт скопирован');
+});
+document.getElementById('toast-trigger').addEventListener('click', () => showToast('Готово ✓'));
+document.querySelector('#toast-demo').parentElement.querySelector('button').addEventListener('click', () => showToast('Готово ✓'));
+
+document.querySelectorAll('.progress-fill').forEach(f => {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ f.style.width = f.dataset.val + '%'; obs.disconnect(); }
+    });
+  }, {threshold:.4});
+  obs.observe(f);
+});
+
+/* вкладки */
+document.querySelectorAll('[role="tab"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tablist = btn.closest('.tabs');
+    tablist.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    const stage = tablist.closest('.stage');
+    stage.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === btn.dataset.tab));
+  });
+});
+
+/* аккордеон */
+document.querySelectorAll('.acc-item > button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.acc-item');
+    const open = item.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+});
+
+/* форма */
+document.querySelector('.form-demo').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = e.target.dataset.toast || 'Отправлено';
+  showToast(msg);
+  e.target.reset();
+});
+
+/* модалка */
+const modal = document.getElementById('modal');
+document.getElementById('modal-open').addEventListener('click', () => modal.classList.add('open'));
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => modal.classList.remove('open')));
+document.getElementById('modal-cta').addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+
+/* навигация: подсветка текущей секции */
+const sections = ['tokens','styles','examples','howto','license'].map(id => document.getElementById(id));
+const navLinks = document.querySelectorAll('.nav-links a');
+const navObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting){
+      navLinks.forEach(a => a.style.color = a.getAttribute('href') === '#' + e.target.id ? 'var(--primary-2)' : '');
+    }
+  });
+}, {rootMargin:'-30% 0px -60% 0px'});
+sections.forEach(s => s && navObs.observe(s));
+
+/* --- раскрыватели подробностей: примеры и стили --- */
+const EXAMPLE_DETAILS = [
+  '<p>Точка входа: заголовок в градиенте, один абзац и два CTA. Используйте <code>--fs-display</code> и <code>--grad-aurora</code> для ярких заголовков и <code>.glass</code> для поддержки текста.</p><ul><li>--fs-display</li><li>--grad-aurora</li><li>--shadow-glow</li></ul>',
+  '<p>Базовый компонент поверх canvas: полупрозрачный фон + <code>backdrop-filter</code>. Добавьте <code>border-radius</code> и <code>box-shadow</code> — именно это читается как «glass».</p><ul><li>--surface</li><li>--blur-glass</li><li>--shadow-soft</li></ul>',
+  '<p>CTA-кнопки: primary с градиентом и свечением для главной действия, ghost для вторичного. Текущее состояние (disabled) должно быть видимо, но недоступно.</p><ul><li>--grad-aurora</li><li>--shadow-glow</li><li>--radius-full</li></ul>',
+  '<p>Статусы и теги — короткий визуальный язык. Не перекрывайте цвета семантически: зелёный = успех, жёлтый = ожидание, красный = ошибка, голубой = информация, фиолетовый = важно.</p><ul><li>--primary</li><li>--success</li><li>--danger</li></ul>',
+  '<p>Анимированная полоса с IntersectionObserver: полоса заполняется только тогда, когда карточка попадает в вид. Важно не зашивать процент в разметку — он берётся из data-val.</p><ul><li>--grad-aurora</li><li>--shadow-glow</li><li>--radius-full</li></ul>',
+  '<p>Сворачиваемые вопросы: один вопрос раскрывается за раз. Используйте aria-expanded — это важно и для клавиатуры, и для скринридеров.</p><ul><li>--line</li><li>--radius-sm</li></ul>',
+  '<p>Переключение панелей без перезагрузки. Вкладки — хороший пример того, что на лендинге не обязательно всё распаковывать сразу.</p><ul><li>--primary-2</li><li>--line</li><li>role="tab"</li></ul>',
+  '<p>Валидируемая форма с перерисовкой результата. После отправки показывайте toast, а не ошибку — честно и пользовательски.</p><ul><li>--surface</li><li>--line-2</li><li>toast</li></ul>',
+  '<p>Карточка тарифа: название плана, цена, подписка и CTA. Старайтесь разносить цену по размеру, резать текст потока.</p><ul><li>--grad-aurora</li><li>--radius-md</li><li>--shadow-soft</li></ul>',
+  '<p>Минимальная шапка: логотип, ссылки, CTA. Слипвается в sticky-шапку при прокрутке.</p><ul><li>--surface</li><li>--line-2</li><li>--radius-md</li></ul>',
+  '<p>Всплывающее уведомление: не перегружайте текст — одна фраза и закрытие через timeout.</p><ul><li>--success</li><li>--radius-full</li><li>animation</li></ul>',
+  '<p>Модальный диалог оверлеем с фокусом: Esc и клик по фону — корректное закрытие.</p><ul><li>--bg-2</li><li>--shadow-soft</li><li>--radius-lg</li></ul>',
+  '<p>Аватар-стек с hover: они показывают, что проект коллективный. Одна буква или иконка на человека.</p><ul><li>--avatar-size</li><li>--radius-full</li><li>--blur-glass</li></ul>',
+  '<p>Три шага в вертикальной оси: читается как инструкция, легко адаптируется под лендинги «как это работает».</p><ul><li>--grad-aurora</li><li>--line</li><li>--radius-sm</li></ul>',
+  '<p>Подвал: контакты, ссылки и строка лицензии. Подпись «Apache 2.0» — обязательны для всех от COBY.</p><ul><li>--line</li><li>--radius-md</li><li>--ink-mute</li></ul>'
+];
+
+const STYLE_DETAILS = [
+  '<p>Тёмный фон, aurora-градиенты, glass-панели. Лучше всего для SaaS-лендингов и AI-продуктов. <b>Не используйте</b> для деловых/корпоративных сайтов — визуально «переборка».</p><ul><li>--bg</li><li>--grad-aurora</li><li>--blur-glass</li></ul>',
+  '<p>Жёсткие тени, жирные контуры, яркие сплошные цвета. Очень цепляет, но эмоциональный и хардкорный — не для «успокоенного» контента.</p><ul><li>#f2e6ff</li><li>4px 4px 0</li><li>--radius-full</li></ul>',
+  '<p>Минимализм и точность: типографика + отступы, без декораций. Для документации, блогов и технических сайтов.</p><ul><li>#10101a</li><li>--space-*</li><li>--ink-soft</li></ul>',
+  '<p>Синтвейв-неон: яркие релизы, scanlines, моно-шрифты. Для ретро-игр и киберпанк-проектов.</p><ul><li>#ff5d7a</li><li>#5ce1e6</li><li>mono</li></ul>'
+];
+
+function expandDetails(els, details, label){
+  els.forEach((el, i) => {
+    if (i >= details.length) return;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'example-toggle';
+    btn.innerHTML = `<span>${label || 'Подробнее'}</span><span class="chev">▾</span>`;
+    const body = document.createElement('div');
+    body.className = 'example-detail';
+    body.innerHTML = `<span class="detail-tag">DETAIL 0${i + 1}</span>` + details[i];
+    el.appendChild(btn); el.appendChild(body);
+    btn.addEventListener('click', () => el.classList.toggle('open'));
+  });
+}
+expandDetails(document.querySelectorAll('.example'), EXAMPLE_DETAILS);
+expandDetails(document.querySelectorAll('.style-card'), STYLE_DETAILS, 'Когда использовать');
+
+/* заголовок у раскрытия: aria */
+document.querySelectorAll('.example-toggle').forEach(btn => {
+  btn.setAttribute('aria-expanded', 'false');
+  btn.addEventListener('click', () => {
+    btn.setAttribute('aria-expanded', String(btn.parentElement.classList.contains('open')));
+  });
+});
+</script>
+</body>
+</html>
